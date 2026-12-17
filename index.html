@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookQuest Hub - ร้านเช่า-ซื้อและอ่านหนังสือออนไลน์</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand">📚 BookQuest Hub</div>
+    <nav class="nav-links">
+      <button class="nav-btn active" onclick="showTab('store')">ร้านหนังสือ</button>
+      <button class="nav-btn" onclick="showTab('writer')">เขียนเรื่อง</button>
+      <button class="nav-btn" onclick="showTab('admin')">แอดมิน</button>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" onclick="openCart()">🛒 <span id="cart-count">0</span></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- แท็บ 1: ร้านหนังสือ -->
+    <section id="tab-store" class="tab-section active">
+      <div class="hero-card">
+        <div>
+          <h2>✨ AI Quest Master</h2>
+          <p>ไม่รู้จะอ่านเรื่องไหนดี? กดสุ่มเรื่องอ่านหรือเลือกหมวดหมู่ที่ชอบได้เลย!</p>
+        </div>
+        <button class="btn-white" onclick="spinWheel()">🎲 สุ่มเรื่องอ่าน</button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="chip active" onclick="filterBooks('ทั้งหมด', this)">ทั้งหมด</button>
+        <button class="chip" onclick="filterBooks('มังงะ', this)">มังงะ</button>
+        <button class="chip" onclick="filterBooks('ไลท์โนเวล', this)">ไลท์โนเวล</button>
+        <button class="chip" onclick="filterBooks('นิยายแปล', this)">นิยายแปล</button>
+        <button class="chip" onclick="filterBooks('เรื่องที่แต่งเอง', this)">เรื่องที่แต่งเอง</button>
+      </div>
+
+      <h3 class="section-title">หนังสือมาใหม่ / แนะนำ</h3>
+      <div id="book-list" class="book-grid"></div>
+    </section>
+
+    <!-- แท็บ 2: เขียนเรื่องลงเอง (Writer Studio) -->
+    <section id="tab-writer" class="tab-section">
+      <div class="card-panel">
+        <h2>✍️ Writer Studio — สร้างเรื่องใหม่</h2>
+        <form id="writer-form" onsubmit="addBook(event)">
+          <label>ชื่อเรื่อง</label>
+          <input type="text" id="new-title" required placeholder="เช่น ตำนานผู้กล้าแห่ง BookQuest" />
+
+          <label>หมวดหมู่</label>
+          <select id="new-category">
+            <option value="เรื่องที่แต่งเอง">เรื่องที่แต่งเอง</option>
+            <option value="มังงะ">มังงะ</option>
+            <option value="ไลท์โนเวล">ไลท์โนเวล</option>
+            <option value="นิยายแปล">นิยายแปล</option>
+          </select>
+
+          <div class="row-2">
+            <div>
+              <label>ราคาขาย (บาท)</label>
+              <input type="number" id="new-buy" value="120" required />
+            </div>
+            <div>
+              <label>ราคาเช่า (บาท)</label>
+              <input type="number" id="new-rent" value="30" required />
+            </div>
+          </div>
+
+          <label>เนื้อหาตอนที่ 1 (สำหรับอ่านในแอป)</label>
+          <textarea id="new-content" rows="5" required placeholder="พิมพ์เนื้อหาตอนที่ 1 ที่นี่..."></textarea>
+
+          <button type="submit" class="btn-primary">เผยแพร่เรื่องลงหน้าร้าน</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- แท็บ 3: หน้าแอดมิน -->
+    <section id="tab-admin" class="tab-section">
+      <div class="card-panel">
+        <h2>📊 แดชบอร์ดเจ้าของร้าน (Admin)</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">จำนวนหนังสือทั้งหมด</div>
+            <div class="stat-value" id="stat-books">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">รายการออเดอร์</div>
+            <div class="stat-value" id="stat-orders">0</div>
+          </div>
+        </div>
+        <h3 style="margin-top:20px;">จัดการสต็อกหนังสือ</h3>
+        <div id="admin-book-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal อ่านหนังสือในแอป (E-Reader) -->
+  <div id="reader-modal" class="modal">
+    <div class="modal-content reader-box">
+      <div class="modal-header">
+        <h3 id="reader-title">ชื่อเรื่อง</h3>
+        <button class="close-btn" onclick="closeModal('reader-modal')">✕</button>
+      </div>
+      <div class="reader-controls">
+        <button onclick="changeFontSize(-2)">A-</button>
+        <button onclick="changeFontSize(2)">A+</button>
+        <button onclick="toggleDarkReader()">🌙 สลับโหมดอ่าน</button>
+      </div>
+      <div id="reader-body" class="reader-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal ตะกร้าสินค้า -->
+  <div id="cart-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🛒 ตะกร้าของคุณ</h3>
+        <button class="close-btn" onclick="closeModal('cart-modal')">✕</button>
+      </div>
+      <div id="cart-items"></div>
+      <div class="cart-footer">
+        <strong>รวมทั้งหมด: <span id="cart-total">0</span> บาท</strong>
+        <button class="btn-primary" onclick="checkout()">ยืนยันสั่งซื้อ / เช่า</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
